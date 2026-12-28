@@ -148,6 +148,8 @@ result, err := client.Retrieval.Search(ctx, map[string]any{
 })
 ```
 
+On servers that support document metadata, set `"include_metadata": true` and optionally `"metadata_fields": []string{"author", "url"}` in the retrieval body. Read the returned fields from `result.Data.Chunks[i].DocumentMetadata`; it is `nil` when the server omits metadata.
+
 Use `client.Chunks.List`, `Get`, `Create`, `Update`, and `Delete` for manual curation. Identifiers are URL-escaped by the SDK.
 
 ## Chat Completion And Streaming

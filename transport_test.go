@@ -82,6 +82,34 @@ func TestProjectHeaderIsSentInHeaderAndJSONBody(t *testing.T) {
 	}
 }
 
+func TestRetrievalDocumentMetadata(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			IncludeMetadata bool     `json:"include_metadata"`
+			MetadataFields  []string `json:"metadata_fields"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil || !body.IncludeMetadata || len(body.MetadataFields) != 2 || body.MetadataFields[0] != "author" || body.MetadataFields[1] != "year" {
+			t.Errorf("metadata options = %+v, decode error = %v", body, err)
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+		_, _ = io.WriteString(w, `{"code":0,"data":{"chunks":[{"id":"a","document_metadata":{"author":"Jane Doe","year":2024}},{"id":"b"}]}}`)
+	}))
+	defer server.Close()
+
+	client := NewClient(ClientOptions{Endpoint: server.URL})
+	result, err := client.Retrieval.Search(t.Context(), map[string]any{
+		"question": "hello", "include_metadata": true, "metadata_fields": []string{"author", "year"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	chunks := result.Data.Chunks
+	if len(chunks) != 2 || chunks[0].DocumentMetadata["author"] != "Jane Doe" || chunks[0].DocumentMetadata["year"] != float64(2024) || chunks[1].DocumentMetadata != nil {
+		t.Fatalf("unexpected retrieval chunks: %#v", chunks)
+	}
+}
+
 func TestProjectIDInJSONBodyAddsHeader(t *testing.T) {
 	var receivedHeaders http.Header
 	var receivedBody map[string]any
