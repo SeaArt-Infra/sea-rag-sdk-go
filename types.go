@@ -95,19 +95,20 @@ type DocumentList struct {
 }
 
 type Chunk struct {
-	ID                string   `json:"id"`
-	Content           string   `json:"content"`
-	DatasetID         string   `json:"dataset_id"`
-	DocumentID        string   `json:"document_id"`
-	DocumentName      string   `json:"document_name"`
-	DocumentKeyword   string   `json:"document_keyword"`
-	ImportantKeywords []string `json:"important_keywords"`
-	Questions         []string `json:"questions"`
-	TagKeywords       []string `json:"tag_kwd"`
-	Similarity        float64  `json:"similarity"`
-	VectorSimilarity  float64  `json:"vector_similarity"`
-	TermSimilarity    float64  `json:"term_similarity"`
-	Available         bool     `json:"available"`
+	ID                string         `json:"id"`
+	Content           string         `json:"content"`
+	DatasetID         string         `json:"dataset_id"`
+	DocumentID        string         `json:"document_id"`
+	DocumentName      string         `json:"document_name"`
+	DocumentKeyword   string         `json:"document_keyword"`
+	DocumentMetadata  map[string]any `json:"document_metadata,omitempty"`
+	ImportantKeywords []string       `json:"important_keywords"`
+	Questions         []string       `json:"questions"`
+	TagKeywords       []string       `json:"tag_kwd"`
+	Similarity        float64        `json:"similarity"`
+	VectorSimilarity  float64        `json:"vector_similarity"`
+	TermSimilarity    float64        `json:"term_similarity"`
+	Available         bool           `json:"available"`
 }
 
 type ChunkList struct {
